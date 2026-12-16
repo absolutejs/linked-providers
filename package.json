@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/linked-providers",
-  "version": "0.0.9",
+  "version": "0.0.10",
   "license": "BUSL-1.1",
   "description": "Shared linked-provider credential and resolver contracts for AbsoluteJS packages",
   "author": "Alex Kahn",
@@ -22,13 +22,22 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
-    }
+    },
+    "./manifest": {
+      "types": "./manifest.d.mts",
+      "import": "./manifest.mjs",
+      "default": "./manifest.mjs"
+    },
+    "./manifest.json": "./manifest.json"
   },
   "files": [
     "CHANGELOG.md",
     "README.md",
     "changelog.json",
-    "dist"
+    "dist",
+    "manifest.json",
+    "manifest.mjs",
+    "manifest.d.mts"
   ],
   "publishConfig": {
     "access": "public"
@@ -52,5 +61,8 @@
     "prettier": "^3.5.3",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.1"
+  },
+  "absolutejs": {
+    "manifestContract": 2
   }
 }

@@ -1,0 +1,23 @@
+{
+  "contract": 2,
+  "identity": {
+    "name": "@absolutejs/linked-providers",
+    "category": "integrations",
+    "tagline": "Resolve credentials for linked provider accounts",
+    "description": "Shared linked-provider credential and resolver contracts for AbsoluteJS packages",
+    "docsUrl": "https://github.com/absolutejs/linked-providers"
+  },
+  "discovery": {
+    "intents": ["resolve credentials for linked provider accounts"],
+    "keywords": ["integrations", "linked", "providers"]
+  },
+  "integration": {
+    "mode": "code-first",
+    "description": "Import @absolutejs/linked-providers in application code."
+  },
+  "settings": {
+    "type": "object",
+    "properties": {}
+  },
+  "wiring": []
+}
