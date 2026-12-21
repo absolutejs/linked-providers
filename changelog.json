@@ -6,6 +6,19 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "Health checks for @absolutejs/health at @absolutejs/linked-providers/health: token leases and refreshes, reported provider failures, the grant and binding stores, and token encryption. The encrypted grant store records itself; watchLinkedProviderResolver, watchLinkedProviderGrantStore and watchLinkedProviderBindingStore record implementations from elsewhere. A revoked account or missing scope never counts",
+					"symbols": [
+						"createEncryptedLinkedProviderGrantStore"
+					]
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.0.11"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "Expose a contract 2 package manifest for discovery by developers, agent catalogs and Doctor."
 				}
 			],

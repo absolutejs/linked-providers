@@ -1,3 +1,9 @@
+import {
+  recordLinkedProvidersProblem,
+  recordLinkedProvidersSuccess,
+  watchLinkedProvidersCalls,
+} from "./healthLog";
+
 export type LinkedProviderFamily =
   | "google"
   | "linkedin"
@@ -174,6 +180,23 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
   allowLegacyReads?: boolean;
 }): LinkedProviderGrantStore => {
   const prefix = "lp:v1:";
+  // Every grant store call is recorded, so its outages reach health.
+  const store = watchLinkedProvidersCalls("store", options.store, {
+    prefix: "grants.",
+  });
+  /* A key that can't encrypt or decrypt (the wrong key, a key without that
+   * usage, or ciphertext written under another key) breaks every linked
+   * account until fixed. */
+  const keyed = async <Result>(operation: string, work: Promise<Result>) => {
+    try {
+      const result = await work;
+      recordLinkedProvidersSuccess("encryption", operation);
+      return result;
+    } catch (error) {
+      recordLinkedProvidersProblem("encryption", operation, "key");
+      throw error;
+    }
+  };
   const encoder = new TextEncoder();
   const encode = (bytes: Uint8Array) =>
     btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
@@ -191,27 +214,37 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
     );
     if (encrypt) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ciphertext = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv, additionalData },
-        options.key,
-        encoder.encode(value),
+      const ciphertext = await keyed(
+        "encrypt",
+        crypto.subtle.encrypt(
+          { name: "AES-GCM", iv, additionalData },
+          options.key,
+          encoder.encode(value),
+        ),
       );
       return prefix + encode(iv) + ":" + encode(new Uint8Array(ciphertext));
     }
     if (!value.startsWith(prefix)) {
       if (options.allowLegacyReads) return value;
+      // Stored before encryption was turned on: every such grant fails until migrated.
+      recordLinkedProvidersProblem("encryption", "unencrypted", "key");
       throw new Error(
         "Unencrypted linked-provider token; migrate stored grants before enabling encrypted reads",
       );
     }
     const [iv, ciphertext, extra] = value.slice(prefix.length).split(":");
-    if (!iv || !ciphertext || extra !== undefined)
+    if (!iv || !ciphertext || extra !== undefined) {
+      recordLinkedProvidersProblem("encryption", "decrypt", "invalid");
       throw new Error("Invalid encrypted linked-provider token");
+    }
     return new TextDecoder().decode(
-      await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: decode(iv), additionalData },
-        options.key,
-        decode(ciphertext),
+      await keyed(
+        "decrypt",
+        crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: decode(iv), additionalData },
+          options.key,
+          decode(ciphertext),
+        ),
       ),
     );
   };
@@ -229,19 +262,22 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
   });
   return {
     ...options.store,
+    ...(options.store.removeGrant && {
+      removeGrant: (id: string) => store.removeGrant?.(id) ?? Promise.resolve(),
+    }),
     async getGrant(id) {
-      const grant = await options.store.getGrant(id);
+      const grant = await store.getGrant(id);
       return grant ? transform(grant, false) : undefined;
     },
     async listGrantsByOwner(owner) {
       return Promise.all(
-        (await options.store.listGrantsByOwner(owner)).map((grant) =>
+        (await store.listGrantsByOwner(owner)).map((grant) =>
           transform(grant, false),
         ),
       );
     },
     async saveGrant(grant) {
-      await options.store.saveGrant(await transform(grant, true));
+      await store.saveGrant(await transform(grant, true));
     },
   };
 };
