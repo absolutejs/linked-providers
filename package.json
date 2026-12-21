@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/linked-providers",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "license": "BUSL-1.1",
   "description": "Shared linked-provider credential and resolver contracts for AbsoluteJS packages",
   "author": "Alex Kahn",
@@ -23,6 +23,11 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./health": {
+      "types": "./dist/health.d.ts",
+      "import": "./dist/health.js",
+      "default": "./dist/health.js"
+    },
     "./manifest": {
       "types": "./manifest.d.mts",
       "import": "./manifest.mjs",
@@ -44,7 +49,7 @@
   },
   "scripts": {
     "config": "absolute config",
-    "build": "rm -rf dist && bun build src/index.ts --outdir dist --sourcemap --target=bun && tsc --project tsconfig.build.json",
+    "build": "rm -rf dist && bun build src/index.ts src/health.ts --outdir dist --sourcemap --target=bun && tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
@@ -55,6 +60,7 @@
   "devDependencies": {
     "@absolutejs/absolute": "^0.20.0-beta.0",
     "@absolutejs/changelog": "^0.10.3",
+    "@absolutejs/health": "0.7.0",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.0.3",
     "globals": "^17.4.0",
@@ -64,5 +70,13 @@
   },
   "absolutejs": {
     "manifestContract": 2
+  },
+  "peerDependencies": {
+    "@absolutejs/health": ">=0.6.0 <0.8.0"
+  },
+  "peerDependenciesMeta": {
+    "@absolutejs/health": {
+      "optional": true
+    }
   }
 }
