@@ -30,6 +30,7 @@ export {
   type LinkedProvidersHealthEvent,
 } from "./healthLog";
 export {
+  recordLinkedProviderEncryption,
   watchLinkedProviderBindingStore,
   watchLinkedProviderGrantStore,
   watchLinkedProviderResolver,

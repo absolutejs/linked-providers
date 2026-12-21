@@ -13,6 +13,28 @@ import type {
   ResolvedLinkedProviderCredential,
 } from "./index";
 
+/**
+ * Run one encrypt or decrypt of stored linked-account tokens and record it.
+ * A failure (the wrong key, a key without that usage, ciphertext written
+ * under another key or moved to another account) fails
+ * `linked_providers_encryption` at once: it breaks every linked account until
+ * fixed. For stores that encrypt with their own cipher.
+ */
+export const recordLinkedProviderEncryption = async <Result>(
+  operation: string,
+  work: () => Promise<Result> | Result,
+) => {
+  try {
+    const result = await work();
+    recordLinkedProvidersSuccess("encryption", operation);
+
+    return result;
+  } catch (error) {
+    recordLinkedProvidersProblem("encryption", operation, "key");
+    throw error;
+  }
+};
+
 const WATCHED = Symbol.for("@absolutejs/linked-providers/watched-resolver");
 
 const recoveryOf = (error: unknown) => {
