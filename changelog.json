@@ -6,6 +6,19 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "recordLinkedProviderEncryption at @absolutejs/linked-providers/health, for grant stores that encrypt with their own cipher: a failure fails linked_providers_encryption at once",
+					"symbols": [
+						"createEncryptedLinkedProviderGrantStore"
+					]
+				}
+			],
+			"date": "2026-12-21",
+			"version": "0.0.12"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "Health checks for @absolutejs/health at @absolutejs/linked-providers/health: token leases and refreshes, reported provider failures, the grant and binding stores, and token encryption. The encrypted grant store records itself; watchLinkedProviderResolver, watchLinkedProviderGrantStore and watchLinkedProviderBindingStore record implementations from elsewhere. A revoked account or missing scope never counts",
 					"symbols": [
 						"createEncryptedLinkedProviderGrantStore"

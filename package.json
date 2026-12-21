@@ -1,6 +1,6 @@
 {
   "name": "@absolutejs/linked-providers",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "license": "BUSL-1.1",
   "description": "Shared linked-provider credential and resolver contracts for AbsoluteJS packages",
   "author": "Alex Kahn",

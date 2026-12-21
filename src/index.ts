@@ -1,8 +1,8 @@
 import {
   recordLinkedProvidersProblem,
-  recordLinkedProvidersSuccess,
   watchLinkedProvidersCalls,
 } from "./healthLog";
+import { recordLinkedProviderEncryption } from "./healthWatch";
 
 export type LinkedProviderFamily =
   | "google"
@@ -184,19 +184,6 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
   const store = watchLinkedProvidersCalls("store", options.store, {
     prefix: "grants.",
   });
-  /* A key that can't encrypt or decrypt (the wrong key, a key without that
-   * usage, or ciphertext written under another key) breaks every linked
-   * account until fixed. */
-  const keyed = async <Result>(operation: string, work: Promise<Result>) => {
-    try {
-      const result = await work;
-      recordLinkedProvidersSuccess("encryption", operation);
-      return result;
-    } catch (error) {
-      recordLinkedProvidersProblem("encryption", operation, "key");
-      throw error;
-    }
-  };
   const encoder = new TextEncoder();
   const encode = (bytes: Uint8Array) =>
     btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
@@ -214,8 +201,7 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
     );
     if (encrypt) {
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const ciphertext = await keyed(
-        "encrypt",
+      const ciphertext = await recordLinkedProviderEncryption("encrypt", () =>
         crypto.subtle.encrypt(
           { name: "AES-GCM", iv, additionalData },
           options.key,
@@ -238,8 +224,7 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
       throw new Error("Invalid encrypted linked-provider token");
     }
     return new TextDecoder().decode(
-      await keyed(
-        "decrypt",
+      await recordLinkedProviderEncryption("decrypt", () =>
         crypto.subtle.decrypt(
           { name: "AES-GCM", iv: decode(iv), additionalData },
           options.key,

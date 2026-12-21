@@ -65,5 +65,7 @@ person's to fix and never counts.
 
 `createEncryptedLinkedProviderGrantStore` records itself. A resolver or store
 from elsewhere records through `watchLinkedProviderResolver`,
-`watchLinkedProviderGrantStore` and `watchLinkedProviderBindingStore`;
+`watchLinkedProviderGrantStore` and `watchLinkedProviderBindingStore`; a store
+that encrypts with its own cipher records through
+`recordLinkedProviderEncryption`;
 wrapping twice records once.

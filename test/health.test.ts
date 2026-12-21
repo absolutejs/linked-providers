@@ -10,6 +10,7 @@ import {
   clearLinkedProvidersHealthLog,
   createLinkedProvidersHealthChecks,
   type LinkedProvidersHealthCheckName,
+  recordLinkedProviderEncryption,
   watchLinkedProviderResolver,
 } from "../src/health";
 import { linkedProvidersHealthEvents } from "../src/healthLog";
@@ -217,6 +218,19 @@ describe("linked providers health", () => {
       observed: { failing: ["gmail"] },
       status: "fail",
     });
+  });
+
+  test("a store's own cipher records through recordLinkedProviderEncryption", async () => {
+    expect(await recordLinkedProviderEncryption("decrypt", () => "token")).toBe(
+      "token",
+    );
+    expect((await run("linked_providers_encryption")).status).toBe("pass");
+    await times(1, () =>
+      recordLinkedProviderEncryption("decrypt", async () => {
+        throw new Error("Decryption failed");
+      }),
+    );
+    expect((await run("linked_providers_encryption")).status).toBe("fail");
   });
 
   test("wrapping twice records once", async () => {
