@@ -13,7 +13,7 @@
   },
   "integration": {
     "mode": "code-first",
-    "description": "Import @absolutejs/linked-providers in application code."
+    "description": "Use createScopedLinkedResolver with a protected durable store, exact scope and live authorization. Use reviewLinkedAccount for verified adoption, recovery and revocation."
   },
   "settings": {
     "type": "object",

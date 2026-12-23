@@ -78,6 +78,7 @@ export const watchLinkedProviderResolver = (
 ) => {
   if (Reflect.get(resolver, WATCHED) === true) return resolver;
   const watched: LinkedProviderCredentialResolver = {
+    mode: resolver.mode,
     getAccessToken: async (credential, input) => {
       try {
         const lease = await resolver.getAccessToken(credential, input);

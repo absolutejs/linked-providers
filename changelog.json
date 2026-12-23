@@ -5,6 +5,30 @@
 		{
 			"changes": [
 				{
+					"kind": "changed",
+					"summary": "Bind live leases to an approved tenant, account and purpose with durable rotation and reviewed recovery",
+					"symbols": [
+						"createScopedLinkedResolver",
+						"reviewLinkedAccount",
+						"requireScopedResolver",
+						"LinkedAccountStore",
+						"LinkedAccountOptions",
+						"LinkedAccountAudit",
+						"LinkedAccountState",
+						"LinkedAccountKey",
+						"LinkedAccountReview",
+						"LinkedAccountScope",
+						"ScopedLinkedResolver",
+						"LinkedProviderCredentialResolver"
+					]
+				}
+			],
+			"date": "2026-12-23",
+			"version": "0.1.0"
+		},
+		{
+			"changes": [
+				{
 					"kind": "added",
 					"summary": "recordLinkedProviderEncryption at @absolutejs/linked-providers/health, for grant stores that encrypt with their own cipher: a failure fails linked_providers_encryption at once",
 					"symbols": [

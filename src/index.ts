@@ -143,6 +143,7 @@ export type LinkedProviderBindingStore = {
 };
 
 export type LinkedProviderCredentialResolver = {
+  readonly mode?: "durable" | "synthetic";
   listBindings: (input: {
     ownerRef: string;
     connectorProvider?: LinkedConnectorProvider;
@@ -266,3 +267,4 @@ export const createEncryptedLinkedProviderGrantStore = (options: {
     },
   };
 };
+export * from "./lifecycle";
