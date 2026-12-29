@@ -5,6 +5,19 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Review scoped resolver calls, lease bounds, account decisions, grant stores and health integration with Doctor.",
+					"symbols": [
+						"createScopedLinkedResolver"
+					]
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.1.3"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "Accept provider failure reports only after a successful access token lease.",
 					"symbols": [
