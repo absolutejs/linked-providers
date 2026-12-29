@@ -182,3 +182,48 @@ test("explicit non-expiring approval, permission and scope", async () => {
   });
   await expect(blocked.resolveCredential(scope)).rejects.toThrow();
 });
+
+test("a refused lease cannot later change the account through a provider report", async () => {
+  const f = await fixture();
+  const resolver = createScopedLinkedResolver({
+    ...f,
+    authorize: async ({ operation }) => operation !== "lease",
+  });
+  const handle = await resolver.resolveCredential(scope);
+  await expect(resolver.getAccessToken(handle!)).rejects.toThrow();
+  await expect(
+    resolver.reportFailure(handle!, { code: "unauthorized" }),
+  ).rejects.toThrow();
+  expect((await f.store.read(scope))?.revision).toBe(1);
+});
+test("an in-flight lease cannot be reported before it is issued", async () => {
+  const f = await fixture();
+  const started = Promise.withResolvers<void>(),
+    resume = Promise.withResolvers<void>();
+  const resolver = createScopedLinkedResolver({
+    ...f,
+    refresh: async (g) => ({ ...g, expiresAt: 999 }),
+    authorize: async ({ operation }) => {
+      if (operation === "lease") {
+        started.resolve();
+        await resume.promise;
+      }
+      return true;
+    },
+  });
+  const handle = await resolver.resolveCredential(scope);
+  const task = Promise.resolve(resolver.getAccessToken(handle!)).catch(
+    () => null,
+  );
+  await started.promise;
+  try {
+    await expect(
+      resolver.reportFailure(handle!, { code: "provider_error" }),
+    ).rejects.toThrow();
+  } finally {
+    resume.resolve();
+  }
+  expect(await task).not.toBeNull();
+  await resolver.reportFailure(handle!, { code: "rate_limited" });
+  expect((await f.store.read(scope))?.revision).toBe(4);
+});

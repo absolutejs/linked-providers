@@ -247,7 +247,7 @@ export function createScopedLinkedResolver(
   Object.freeze(scope);
   const issued = new WeakMap<
     ResolvedLinkedProviderCredential,
-    { revision: number; used: boolean }
+    { revision: number; phase: "resolved" | "consumed" | "leased" }
   >();
   async function current(
     operation: Parameters<typeof authorize>[0]["operation"],
@@ -330,20 +330,21 @@ export function createScopedLinkedResolver(
         username: b.username,
         capabilities: b.capabilities?.slice(),
       };
-      issued.set(result, { revision: state.revision, used: false });
+      issued.set(result, { revision: state.revision, phase: "resolved" });
       return result;
     },
     getAccessToken: async (c, input) => {
       const marker = matches(c);
       const min = input?.minValidityMs ?? 0;
       check(
-        !marker.used &&
+        marker.phase === "resolved" &&
           Number.isSafeInteger(min) &&
           min >= 0 &&
           min < maxLeaseMs &&
           contains(requiredScopes, input?.requiredScopes ?? []),
       );
-      marker.used = true;
+      // Consume before the first await so concurrent lease attempts fail.
+      marker.phase = "consumed";
       let { g, state } = await current("lease", marker.revision);
       if (
         !text(g.accessTokenCiphertext) ||
@@ -397,6 +398,8 @@ export function createScopedLinkedResolver(
           (g.expiresAt !== undefined || allowNonExpiring === true) &&
           text(g.accessTokenCiphertext),
       );
+      // A refused or incomplete lease cannot produce a provider outcome.
+      marker.phase = "leased";
       return {
         accessToken: g.accessTokenCiphertext!,
         expiresAt,
@@ -406,7 +409,7 @@ export function createScopedLinkedResolver(
     },
     reportFailure: async (c, report) => {
       const marker = matches(c);
-      check(marker.used);
+      check(marker.phase === "leased");
       const code = report.code;
       check(
         [
