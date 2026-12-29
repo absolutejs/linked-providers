@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Ship offline linked-providers diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.1.1"
+		},
+		{
+			"changes": [
+				{
 					"kind": "changed",
 					"summary": "Bind live leases to an approved tenant, account and purpose with durable rotation and reviewed recovery",
 					"symbols": [
